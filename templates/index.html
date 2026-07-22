@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MarketMind AI – Intelligent Market Research Assistant</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ─── Tea-Green Design System ─── */
+    :root {
+      --tea-50  : #f0faf4;
+      --tea-100 : #d9f2e3;
+      --tea-200 : #b3e5c7;
+      --tea-300 : #7dd3a8;
+      --tea-400 : #4aba83;
+      --tea-500 : #2d9e68;   /* primary */
+      --tea-600 : #228154;
+      --tea-700 : #1a6641;
+      --tea-800 : #154f33;
+      --tea-900 : #0e3522;
+      --gold    : #f4c842;
+      --coral   : #f06a6a;
+      --sky     : #5eb8f0;
+      --purple  : #9b72cf;
+      --dark-bg : #0b1f16;
+      --card-bg : #112b1e;
+      --border  : #1e4530;
+      --text-main : #e8f5ee;
+      --text-muted: #7dab8c;
+      --input-bg  : #0d2419;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Animated Background ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 800px 600px at 10% 20%, rgba(45,158,104,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 600px 500px at 85% 80%, rgba(94,184,240,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Navbar ─── */
+    .navbar-brand-custom {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--tea-500), var(--tea-300));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: white;
+      box-shadow: 0 0 16px rgba(45,158,104,0.5);
+    }
+    .brand-name { font-size: 1.2rem; font-weight: 700; color: var(--tea-300); }
+    .brand-sub  { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+    .topnav {
+      background: rgba(11,31,22,0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 1000;
+      padding: 0.6rem 1.5rem;
+    }
+    .nav-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      background: var(--tea-700);
+      border-color: var(--tea-500);
+      color: var(--tea-200);
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--tea-400);
+      box-shadow: 0 0 8px var(--tea-400);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ─── Hero Banner ─── */
+    .hero-banner {
+      background: linear-gradient(135deg, #0e3522 0%, #154f33 50%, #1a6641 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 2rem 2rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-banner::after {
+      content: '';
+      position: absolute; top: -40%; right: -10%;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,158,104,0.15) 0%, transparent 70%);
+    }
+    .hero-title {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--tea-200), var(--tea-400), #7dd3a8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { color: var(--text-muted); font-size: 0.95rem; margin-top: 4px; }
+    .badge-ibm {
+      background: linear-gradient(135deg, #0530ad, #0062ff);
+      color: white; border-radius: 6px;
+      padding: 3px 10px; font-size: 0.72rem; font-weight: 600;
+    }
+    .badge-agent {
+      background: rgba(45,158,104,0.2);
+      color: var(--tea-300); border: 1px solid var(--tea-700);
+      border-radius: 20px; padding: 3px 10px; font-size: 0.72rem;
+    }
+
+    /* ─── Stat Cards ─── */
+    .stat-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .stat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.9rem 1.3rem;
+      flex: 1; min-width: 120px;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--tea-600); }
+    .stat-val { font-size: 1.6rem; font-weight: 800; color: var(--tea-300); }
+    .stat-lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ─── Sections / Pages ─── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ─── Main Content ─── */
+    .main-wrap { padding: 1.5rem; position: relative; z-index: 1; }
+
+    /* ─── Section Title ─── */
+    .section-title {
+      font-size: 1rem; font-weight: 700; color: var(--tea-300);
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ─── Input Panel ─── */
+    .input-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .input-panel label {
+      color: var(--tea-300); font-size: 0.8rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+      margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+    }
+    .form-control-custom {
+      background: var(--input-bg) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+      color: var(--text-main) !important;
+      font-size: 0.88rem;
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control-custom:focus {
+      border-color: var(--tea-500) !important;
+      box-shadow: 0 0 0 3px rgba(45,158,104,0.15) !important;
+      outline: none;
+    }
+    .form-control-custom::placeholder { color: #3d6b52 !important; }
+
+    /* ─── Buttons ─── */
+    .btn-primary-tea {
+      background: linear-gradient(135deg, var(--tea-600), var(--tea-500));
+      border: none; color: white;
+      padding: 0.6rem 1.8rem; border-radius: 10px;
+      font-weight: 600; font-size: 0.9rem;
+      transition: all 0.25s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary-tea:hover {
+      background: linear-gradient(135deg, var(--tea-500), var(--tea-400));
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(45,158,104,0.35);
+    }
+    .btn-secondary-tea {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted); padding: 0.5rem 1.2rem;
+      border-radius: 10px; font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-secondary-tea:hover { border-color: var(--tea-500); color: var(--tea-300); }
+
+    /* ─── Agent Pipeline ─── */
+    .pipeline-wrap {
+      display: flex; align-items: center; gap: 0; flex-wrap: nowrap;
+      overflow-x: auto; padding: 0.5rem 0 1rem; margin-bottom: 1.5rem;
+    }
+    .pipeline-step {
+      display: flex; flex-direction: column; align-items: center;
+      min-width: 120px; position: relative;
+    }
+    .pipeline-connector {
+      width: 40px; height: 2px; background: var(--border);
+      flex-shrink: 0; margin-top: -20px;
+      transition: background 0.5s;
+    }
+    .pipeline-connector.done { background: var(--tea-500); }
+    .agent-node {
+      width: 60px; height: 60px; border-radius: 16px;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; transition: all 0.3s;
+      cursor: pointer; position: relative;
+    }
+    .agent-node.active {
+      border-color: var(--tea-400);
+      box-shadow: 0 0 20px rgba(45,158,104,0.4);
+      background: rgba(45,158,104,0.15);
+      animation: agentPulse 0.8s ease infinite alternate;
+    }
+    .agent-node.done {
+      border-color: var(--tea-500);
+      background: rgba(45,158,104,0.2);
+    }
+    .agent-node.done::after {
+      content: '✓';
+      position: absolute; bottom: -4px; right: -4px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--tea-500); color: white;
+      font-size: 0.65rem; display: flex; align-items: center; justify-content: center;
+    }
+    @keyframes agentPulse {
+      from { box-shadow: 0 0 10px rgba(45,158,104,0.3); }
+      to   { box-shadow: 0 0 28px rgba(45,158,104,0.6); }
+    }
+    .agent-label { font-size: 0.68rem; color: var(--text-muted); margin-top: 6px; text-align: center; max-width: 100px; }
+    .agent-status-badge {
+      font-size: 0.6rem; padding: 2px 7px; border-radius: 10px;
+      margin-top: 3px; font-weight: 600;
+    }
+    .badge-waiting  { background: rgba(100,100,100,0.2); color: #888; }
+    .badge-running  { background: rgba(244,200,66,0.2); color: var(--gold); }
+    .badge-done     { background: rgba(45,158,104,0.2); color: var(--tea-400); }
+
+    /* ─── Result Cards ─── */
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      margin-bottom: 1.2rem;
+      transition: border-color 0.3s;
+    }
+    .result-card:hover { border-color: var(--tea-600); }
+    .result-card-header {
+      padding: 0.9rem 1.2rem;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .agent-icon-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(45,158,104,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .result-agent-name { font-weight: 700; font-size: 0.9rem; color: var(--tea-200); }
+    .result-why { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
+    .result-card-body { padding: 1.2rem; }
+    .result-output {
+      white-space: pre-wrap;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.7;
+    }
+    .result-output strong, .result-output b {
+      color: var(--tea-300); font-weight: 600;
+    }
+    .ts-badge {
+      margin-left: auto; font-size: 0.68rem; color: var(--text-muted);
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 6px;
+    }
+
+    /* ─── Dashboard Cards (overview) ─── */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .dash-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.2rem;
+      position: relative; overflow: hidden;
+      transition: all 0.3s;
+    }
+    .dash-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      border-radius: 16px 16px 0 0;
+    }
+    .dash-card.green::before  { background: linear-gradient(90deg, var(--tea-600), var(--tea-400)); }
+    .dash-card.gold::before   { background: linear-gradient(90deg, #b8860b, var(--gold)); }
+    .dash-card.coral::before  { background: linear-gradient(90deg, #c0392b, var(--coral)); }
+    .dash-card.sky::before    { background: linear-gradient(90deg, #2980b9, var(--sky)); }
+    .dash-card.purple::before { background: linear-gradient(90deg, #6c3483, var(--purple)); }
+    .dash-card:hover { transform: translateY(-3px); border-color: var(--tea-600); }
+    .dash-card-title {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--text-muted); margin-bottom: 0.4rem;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dash-card-value { font-size: 1.4rem; font-weight: 800; color: var(--tea-200); }
+    .dash-card-sub   { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .dash-card-icon {
+      position: absolute; top: 1rem; right: 1rem;
+      font-size: 2rem; opacity: 0.12;
+    }
+
+    /* ─── Sentiment Bar ─── */
+    .sentiment-bar-wrap { margin-top: 0.8rem; }
+    .sentiment-bar {
+      height: 8px; border-radius: 4px;
+      background: var(--border); overflow: hidden; margin-bottom: 6px;
+    }
+    .sentiment-fill { height: 100%; border-radius: 4px; transition: width 1s; }
+    .fill-pos  { background: linear-gradient(90deg, var(--tea-600), var(--tea-400)); }
+    .fill-neg  { background: linear-gradient(90deg, #c0392b, var(--coral)); }
+    .fill-neu  { background: linear-gradient(90deg, #555, #888); }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); }
+
+    /* ─── Orchestration Timeline ─── */
+    .orch-timeline { padding-left: 0; list-style: none; }
+    .orch-step {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .orch-dot {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(45,158,104,0.2); border: 2px solid var(--tea-700);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; color: var(--tea-400);
+    }
+    .orch-action { font-size: 0.85rem; font-weight: 600; color: var(--tea-200); }
+    .orch-detail { font-size: 0.75rem; color: var(--text-muted); }
+    .orch-time   { margin-left: auto; font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; }
+
+    /* ─── Loader Overlay ─── */
+    .loader-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(11,31,22,0.88);
+      backdrop-filter: blur(6px);
+      z-index: 9999; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1rem;
+    }
+    .loader-overlay.active { display: flex; }
+    .loader-ring {
+      width: 70px; height: 70px; border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--tea-400);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { color: var(--tea-300); font-size: 1rem; font-weight: 600; }
+    .loader-sub  { color: var(--text-muted); font-size: 0.82rem; }
+
+    /* ─── Toast ─── */
+    .toast-wrap {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9998;
+    }
+    .toast-item {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.8rem 1.2rem;
+      margin-top: 0.5rem; display: flex; align-items: center; gap: 10px;
+      font-size: 0.85rem; animation: slideIn 0.3s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      min-width: 260px;
+    }
+    .toast-item.success { border-left: 3px solid var(--tea-500); }
+    .toast-item.error   { border-left: 3px solid var(--coral); }
+    @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ─── Chart Bars (pure CSS) ─── */
+    .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 80px; margin-top: 0.5rem; }
+    .bar-item { display: flex; flex-direction: column; align-items: center; flex: 1; }
+    .bar-fill {
+      width: 100%; border-radius: 4px 4px 0 0;
+      background: linear-gradient(180deg, var(--tea-400), var(--tea-700));
+      transition: height 1s;
+    }
+    .bar-lbl { font-size: 0.6rem; color: var(--text-muted); margin-top: 3px; text-align: center; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 1.4rem; }
+      .pipeline-wrap { gap: 0; }
+      .pipeline-step { min-width: 80px; }
+      .agent-node { width: 44px; height: 44px; font-size: 1.1rem; }
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--tea-700); }
+
+    /* ─── Misc helpers ─── */
+    .text-tea  { color: var(--tea-400) !important; }
+    .text-muted-custom { color: var(--text-muted) !important; }
+    .border-tea { border-color: var(--tea-600) !important; }
+    .small-mono { font-family: monospace; font-size: 0.78rem; }
+
+    /* ─── IBM Badge Strip ─── */
+    .ibm-strip {
+      background: rgba(5,48,173,0.15);
+      border: 1px solid rgba(0,98,255,0.25);
+      border-radius: 10px; padding: 0.6rem 1rem;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 1.5rem; font-size: 0.82rem;
+    }
+    .ibm-logo {
+      font-size: 1.2rem; font-weight: 900;
+      color: #4d8eff; letter-spacing: -1px;
+    }
+    /* ─── Example Fill Buttons ─── */
+    .example-btn {
+      background: rgba(45,158,104,0.1);
+      border: 1px dashed var(--tea-700);
+      color: var(--tea-300); border-radius: 8px;
+      padding: 4px 10px; font-size: 0.75rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .example-btn:hover { background: rgba(45,158,104,0.2); border-style: solid; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOADER ═══════════════════ -->
+<div class="loader-overlay" id="loaderOverlay">
+  <div class="loader-ring"></div>
+  <div class="loader-text">🤖 MarketMind AI is thinking…</div>
+  <div class="loader-sub" id="loaderStatus">Initializing IBM Granite Models…</div>
+</div>
+
+<!-- ═══════════════════ TOAST CONTAINER ═══════════════════ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<nav class="topnav">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <!-- Brand -->
+    <div class="navbar-brand-custom">
+      <div class="brand-logo">M</div>
+      <div>
+        <div class="brand-name">MarketMind AI</div>
+        <div class="brand-sub">Market Research Assistant</div>
+      </div>
+    </div>
+
+    <!-- Nav Links -->
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a class="nav-pill active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <i class="bi bi-grid-3x3-gap"></i> Dashboard
+      </a>
+      <a class="nav-pill" onclick="showPage('analyze')" id="nav-analyze">
+        <i class="bi bi-robot"></i> Analyze
+      </a>
+      <a class="nav-pill" onclick="showPage('agents')" id="nav-agents">
+        <i class="bi bi-diagram-3"></i> Agents
+      </a>
+      <a class="nav-pill" onclick="showPage('insights')" id="nav-insights">
+        <i class="bi bi-graph-up-arrow"></i> Insights
+      </a>
+    </div>
+
+    <!-- Status -->
+    <div class="d-flex align-items-center gap-2">
+      <div class="status-dot"></div>
+      <span style="font-size:0.78rem; color:var(--tea-400)">granite-4-h-small &middot; LIVE</span>
+      <span class="badge-ibm">watsonx.ai</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero-banner">
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+    <div>
+      <div class="d-flex gap-2 mb-2 flex-wrap">
+        <span class="badge-ibm">IBM watsonx.ai Studio</span>
+        <span class="badge-agent"><i class="bi bi-robot"></i> 5 Active Agents</span>
+        <span class="badge-agent"><i class="bi bi-cpu"></i> IBM Granite Models</span>
+        <span class="badge-agent"><i class="bi bi-diagram-3"></i> Agentic AI</span>
+      </div>
+      <h1 class="hero-title">MarketMind AI</h1>
+      <p class="hero-sub">Intelligent Market Research powered by Multi-Agent Collaboration &amp; IBM Granite Models</p>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-val" id="statAgents">5</div>
+          <div class="stat-lbl">AI Agents</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statAnalyses">0</div>
+          <div class="stat-lbl">Analyses Run</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statModel" style="font-size:1rem">granite-4-h-small</div>
+          <div class="stat-lbl">Model</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statTime">—</div>
+          <div class="stat-lbl">Last Analysis</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right decorative -->
+    <div class="text-end d-none d-md-block" style="opacity:0.5;">
+      <div style="font-size:5rem; line-height:1">📊</div>
+      <div style="font-size:0.7rem; color:var(--text-muted); letter-spacing:2px;">MULTI-AGENT AI</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+<div class="main-wrap">
+
+  <!-- ─── PAGE: DASHBOARD ─── -->
+  <div class="page active" id="page-dashboard">
+
+    <div class="ibm-strip">
+      <div class="ibm-logo">IBM</div>
+      <div>
+        <strong>Powered by IBM watsonx.ai Studio</strong> ·
+        <span style="color:var(--text-muted)">IBM Granite Models provide all market reasoning, sentiment analysis, competitor intelligence, and strategic recommendations.</span>
+      </div>
+    </div>
+
+    <!-- KPI Dash Cards -->
+    <div class="section-title"><i class="bi bi-speedometer2"></i> Live Market Intelligence Dashboard</div>
+    <div class="dash-grid" id="dashCards">
+      <div class="dash-card green">
+        <i class="bi bi-globe dash-card-icon"></i>
+        <div class="dash-card-title"><i class="bi bi-globe"></i> Market Snapshot</div>
+        <div class="dash-card-value" id="dMarket">AI Sector</div>
+        <div class="dash-card-sub" id="dMarketSub">$142B · 37% CAGR · 2025</div>
+      </div>
+      <div class="dash-card gold">
+        <i class="bi bi-trophy dash-card-icon"></i>
+        <div class="dash-card-title"><i class="bi bi-trophy"></i> Competitor Score</div>
+        <div class="dash-card-value" id="dComp">3 Rivals</div>
+        <div class="dash-card-sub" id="dCompSub">SWOT completed · Gaps identified</div>
+      </div>
+      <div class="dash-card coral">
+        <i class="bi bi-heart dash-card-icon"></i>
+        <div class="dash-card-title"><i class="bi bi-heart"></i> Sentiment Score</div>
+        <div class="dash-card-value" id="dSentiment">72/100</div>
+        <div class="dash-card-sub">Positive overall · 3 pain points</div>
+        <div class="sentiment-bar-wrap">
+          <div class="bar-label"><span>Positive</span><span id="posVal">68%</span></div>
+          <div class="sentiment-bar"><div class="sentiment-fill fill-pos" id="posBar" style="width:68%"></div></div>
+          <div class="bar-label"><span>Negative</span><span id="negVal">20%</span></div>
+          <div class="sentiment-bar"><div class="sentiment-fill fill-neg" id="negBar" style="width:20%"></div></div>
+          <div class="bar-label"><span>Neutral</span><span id="neuVal">12%</span></div>
+          <div class="sentiment-bar"><div class="sentiment-fill fill-neu" id="neuBar" style="width:12%"></div></div>
+        </div>
+      </div>
+      <div class="dash-card sky">
+        <i class="bi bi-graph-up-arrow dash-card-icon"></i>
+        <div class="dash-card-title"><i class="bi bi-graph-up-arrow"></i> Growth Forecast</div>
+        <div class="dash-card-value" id="dForecast">+41%</div>
+        <div class="dash-card-sub">CAGR through 2028 · AI Personalization</div>
+        <div class="bar-chart" id="forecastChart">
+          <div class="bar-item"><div class="bar-fill" style="height:35%"></div><div class="bar-lbl">2025</div></div>
+          <div class="bar-item"><div class="bar-fill" style="height:52%"></div><div class="bar-lbl">2026</div></div>
+          <div class="bar-item"><div class="bar-fill" style="height:68%"></div><div class="bar-lbl">2027</div></div>
+          <div class="bar-item"><div class="bar-fill" style="height:85%"></div><div class="bar-lbl">2028</div></div>
+        </div>
+      </div>
+      <div class="dash-card purple">
+        <i class="bi bi-lightbulb dash-card-icon"></i>
+        <div class="dash-card-title"><i class="bi bi-lightbulb"></i> Strategy Score</div>
+        <div class="dash-card-value" id="dStrategy">5 Actions</div>
+        <div class="dash-card-sub">Priority recommendations ready</div>
+      </div>
+      <div class="dash-card green">
+        <i class="bi bi-cpu dash-card-icon"></i>
+        <div class="dash-card-title"><i class="bi bi-cpu"></i> IBM Granite</div>
+        <div class="dash-card-value">Active</div>
+        <div class="dash-card-sub" id="dModel">granite-4-h-small · LIVE</div>
+      </div>
+    </div>
+
+    <!-- Quick Analysis CTA -->
+    <div class="result-card" style="border-color:var(--tea-700)">
+      <div class="result-card-header">
+        <div class="agent-icon-badge">🚀</div>
+        <div>
+          <div class="result-agent-name">Quick Start – Run a Full Market Analysis</div>
+          <div class="result-why">Enter your research data in the Analyze tab to activate all 5 IBM Granite agents</div>
+        </div>
+      </div>
+      <div class="result-card-body">
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn-primary-tea" onclick="showPage('analyze')">
+            <i class="bi bi-play-fill"></i> Start Analysis
+          </button>
+          <button class="btn-secondary-tea" onclick="loadSampleData()">
+            <i class="bi bi-lightning"></i> Load Sample Data &amp; Run
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Section (populated after analysis) -->
+    <div id="dashResults" style="display:none">
+      <div class="section-title"><i class="bi bi-file-earmark-bar-graph"></i> Latest Analysis Results</div>
+      <div id="dashResultsContent"></div>
+    </div>
+
+  </div><!-- /dashboard -->
+
+
+  <!-- ─── PAGE: ANALYZE ─── -->
+  <div class="page" id="page-analyze">
+
+    <div class="section-title"><i class="bi bi-robot"></i> Multi-Modal Market Research Input</div>
+
+    <div class="input-panel">
+      <!-- Row 1 -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label><i class="bi bi-globe2"></i> Market Intelligence Data
+            <button class="example-btn ms-2" onclick="fillExample('market')">Fill Example</button>
+          </label>
+          <textarea id="marketData" class="form-control form-control-custom" rows="5"
+            placeholder="Paste market reports, industry summaries, news articles…"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label><i class="bi bi-diagram-2"></i> Competitor Information
+            <button class="example-btn ms-2" onclick="fillExample('competitor')">Fill Example</button>
+          </label>
+          <textarea id="competitorData" class="form-control form-control-custom" rows="5"
+            placeholder="Describe competitors, their products, pricing, market position…"></textarea>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label><i class="bi bi-chat-quote"></i> Customer Feedback &amp; Reviews
+            <button class="example-btn ms-2" onclick="fillExample('feedback')">Fill Example</button>
+          </label>
+          <textarea id="feedbackData" class="form-control form-control-custom" rows="4"
+            placeholder="Customer reviews, survey summaries, social media comments…"></textarea>
+        </div>
+        <div class="col-md-6">
+          <div class="row g-3">
+            <div class="col-12">
+              <label><i class="bi bi-mic"></i> Voice Note Transcript
+                <button class="example-btn ms-2" onclick="fillExample('voice')">Fill Example</button>
+              </label>
+              <textarea id="voiceNote" class="form-control form-control-custom" rows="2"
+                placeholder="Transcribed voice observation, e.g. 'I believe EV demand is growing in urban markets…'"></textarea>
+            </div>
+            <div class="col-12">
+              <label><i class="bi bi-bar-chart-line"></i> Chart / Image Description
+                <button class="example-btn ms-2" onclick="fillExample('chart')">Fill Example</button>
+              </label>
+              <textarea id="chartDesc" class="form-control form-control-custom" rows="2"
+                placeholder="Describe what your chart shows, e.g. 'Bar chart showing 40% YoY growth in Q3…'"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Row -->
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <button class="btn-primary-tea" onclick="runAnalysis()">
+          <i class="bi bi-cpu"></i> Run Full IBM Granite Analysis
+        </button>
+        <button class="btn-secondary-tea" onclick="loadSampleData()">
+          <i class="bi bi-lightning"></i> Load Sample Data
+        </button>
+        <button class="btn-secondary-tea" onclick="clearForm()">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+        <span style="font-size:0.75rem; color:var(--text-muted)">
+          <i class="bi bi-shield-check"></i> Powered by IBM Granite granite-13b-instruct-v2
+        </span>
+      </div>
+    </div>
+
+    <!-- Orchestration Pipeline Visualization -->
+    <div class="section-title"><i class="bi bi-diagram-3"></i> Agent Orchestration Pipeline</div>
+    <div class="pipeline-wrap" id="pipelineWrap">
+      <!-- Orchestrator -->
+      <div class="pipeline-step">
+        <div class="agent-node" id="nodeOrch">🧠</div>
+        <div class="agent-label">Orchestrator</div>
+        <div class="agent-status-badge badge-waiting" id="statusOrch">waiting</div>
+      </div>
+      <div class="pipeline-connector" id="conn1"></div>
+      <!-- Agent 1 -->
+      <div class="pipeline-step">
+        <div class="agent-node" id="node1">📊</div>
+        <div class="agent-label">Market<br/>Intelligence</div>
+        <div class="agent-status-badge badge-waiting" id="status1">waiting</div>
+      </div>
+      <div class="pipeline-connector" id="conn2"></div>
+      <!-- Agent 2 -->
+      <div class="pipeline-step">
+        <div class="agent-node" id="node2">🔍</div>
+        <div class="agent-label">Competitor<br/>Analysis</div>
+        <div class="agent-status-badge badge-waiting" id="status2">waiting</div>
+      </div>
+      <div class="pipeline-connector" id="conn3"></div>
+      <!-- Agent 3 -->
+      <div class="pipeline-step">
+        <div class="agent-node" id="node3">💬</div>
+        <div class="agent-label">Sentiment<br/>Agent</div>
+        <div class="agent-status-badge badge-waiting" id="status3">waiting</div>
+      </div>
+      <div class="pipeline-connector" id="conn4"></div>
+      <!-- Agent 4 -->
+      <div class="pipeline-step">
+        <div class="agent-node" id="node4">📈</div>
+        <div class="agent-label">Trend<br/>Forecasting</div>
+        <div class="agent-status-badge badge-waiting" id="status4">waiting</div>
+      </div>
+      <div class="pipeline-connector" id="conn5"></div>
+      <!-- Agent 5 -->
+      <div class="pipeline-step">
+        <div class="agent-node" id="node5">🎯</div>
+        <div class="agent-label">Strategy<br/>Agent</div>
+        <div class="agent-status-badge badge-waiting" id="status5">waiting</div>
+      </div>
+    </div>
+
+    <!-- Agent Results -->
+    <div id="agentResults"></div>
+
+  </div><!-- /analyze -->
+
+
+  <!-- ─── PAGE: AGENTS ─── -->
+  <div class="page" id="page-agents">
+
+    <div class="section-title"><i class="bi bi-diagram-3"></i> Agent Architecture &amp; Visualization</div>
+
+    <div class="ibm-strip">
+      <div class="ibm-logo">IBM</div>
+      <div>Multi-Agent Collaboration Architecture — Each agent is specialized and powered by <strong>IBM Granite Models</strong> via <strong>IBM watsonx.ai Studio</strong>. The Orchestrator coordinates all agents.</div>
+    </div>
+
+    <!-- Agent Cards -->
+    <div class="dash-grid">
+      <div class="dash-card green">
+        <div class="dash-card-title"><i class="bi bi-cpu"></i> Orchestrator Agent</div>
+        <div style="font-size:2rem; margin:0.5rem 0;">🧠</div>
+        <div class="dash-card-sub">Central brain. Receives user input, coordinates all 5 agents, passes outputs between agents, compiles final intelligence report.</div>
+        <div class="mt-2"><span class="badge-agent">Master Agent</span></div>
+      </div>
+      <div class="dash-card green">
+        <div class="dash-card-title"><i class="bi bi-globe2"></i> Agent 1</div>
+        <div style="font-size:2rem; margin:0.5rem 0;">📊</div>
+        <div style="font-weight:700; color:var(--tea-200); margin-bottom:4px;">Market Intelligence Agent</div>
+        <div class="dash-card-sub">Analyzes market reports, industry data, news. Generates market snapshots, opportunity areas, key trends.</div>
+        <div class="mt-2"><span class="badge-agent">IBM Granite</span></div>
+      </div>
+      <div class="dash-card gold">
+        <div class="dash-card-title"><i class="bi bi-diagram-2"></i> Agent 2</div>
+        <div style="font-size:2rem; margin:0.5rem 0;">🔍</div>
+        <div style="font-weight:700; color:var(--tea-200); margin-bottom:4px;">Competitor Analysis Agent</div>
+        <div class="dash-card-sub">Benchmarks competitors, generates SWOT analysis, maps competitive positioning.</div>
+        <div class="mt-2"><span class="badge-agent">IBM Granite</span></div>
+      </div>
+      <div class="dash-card coral">
+        <div class="dash-card-title"><i class="bi bi-chat-quote"></i> Agent 3</div>
+        <div style="font-size:2rem; margin:0.5rem 0;">💬</div>
+        <div style="font-weight:700; color:var(--tea-200); margin-bottom:4px;">Customer Sentiment Agent</div>
+        <div class="dash-card-sub">Detects sentiment, pain points, unmet needs from reviews and feedback data.</div>
+        <div class="mt-2"><span class="badge-agent">IBM Granite</span></div>
+      </div>
+      <div class="dash-card sky">
+        <div class="dash-card-title"><i class="bi bi-graph-up-arrow"></i> Agent 4</div>
+        <div style="font-size:2rem; margin:0.5rem 0;">📈</div>
+        <div style="font-weight:700; color:var(--tea-200); margin-bottom:4px;">Trend Forecasting Agent</div>
+        <div class="dash-card-sub">Predicts demand, growth opportunities, future trends (2025–2028), and risk factors.</div>
+        <div class="mt-2"><span class="badge-agent">IBM Granite</span></div>
+      </div>
+      <div class="dash-card purple">
+        <div class="dash-card-title"><i class="bi bi-lightbulb"></i> Agent 5</div>
+        <div style="font-size:2rem; margin:0.5rem 0;">🎯</div>
+        <div style="font-weight:700; color:var(--tea-200); margin-bottom:4px;">Strategic Recommendation Agent</div>
+        <div class="dash-card-sub">Converts all insights into actionable business strategies, market entry plans, and growth roadmaps.</div>
+        <div class="mt-2"><span class="badge-agent">IBM Granite</span></div>
+      </div>
+    </div>
+
+    <!-- Workflow description -->
+    <div class="section-title mt-2"><i class="bi bi-arrow-right-circle"></i> Agentic Workflow</div>
+    <div class="result-card">
+      <div class="result-card-body">
+        <ol style="color:var(--text-muted); font-size:0.88rem; padding-left:1.2rem; line-height:2.2;">
+          <li><strong style="color:var(--tea-300)">User Input</strong> — Market data, competitor info, feedback, voice notes, chart descriptions</li>
+          <li><strong style="color:var(--tea-300)">Orchestrator</strong> — Routes inputs to appropriate agents, manages pipeline</li>
+          <li><strong style="color:var(--tea-300)">Agent 1</strong> — Market Intelligence Agent analyzes macro market environment</li>
+          <li><strong style="color:var(--tea-300)">Agent 2</strong> — Competitor Analysis Agent benchmarks and produces SWOT</li>
+          <li><strong style="color:var(--tea-300)">Agent 3</strong> — Sentiment Agent processes customer feedback</li>
+          <li><strong style="color:var(--tea-300)">Agent 4</strong> — Receives combined A1+A2+A3 output for trend forecasting</li>
+          <li><strong style="color:var(--tea-300)">Agent 5</strong> — Receives all 4 agent outputs for strategic recommendations</li>
+          <li><strong style="color:var(--tea-300)">Report</strong> — Orchestrator compiles final Market Intelligence Report</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Last agent outputs (populated dynamically) -->
+    <div id="agentsPageResults"></div>
+
+  </div><!-- /agents -->
+
+
+  <!-- ─── PAGE: INSIGHTS ─── -->
+  <div class="page" id="page-insights">
+
+    <div class="section-title"><i class="bi bi-graph-up-arrow"></i> Market Insights &amp; Intelligence Report</div>
+
+    <div id="insightsPanels">
+      <!-- Placeholder before analysis -->
+      <div class="result-card" id="insightsPlaceholder">
+        <div class="result-card-body text-center" style="padding:3rem">
+          <div style="font-size:3rem; margin-bottom:1rem; opacity:0.4;">📋</div>
+          <div style="color:var(--text-muted); font-size:0.95rem;">
+            No analysis data yet.<br/>
+            Go to <strong style="color:var(--tea-300)">Analyze</strong> and run a full IBM Granite analysis first.
+          </div>
+          <br/>
+          <button class="btn-primary-tea" onclick="showPage('analyze')">
+            <i class="bi bi-play-fill"></i> Run Analysis
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /insights -->
+
+</div><!-- /main-wrap -->
+
+<!-- ─── FOOTER ─── -->
+<footer style="text-align:center; padding:2rem 1rem 1.5rem; border-top:1px solid var(--border); margin-top:2rem; color:var(--text-muted); font-size:0.8rem;">
+  <div>MarketMind AI · Powered by <strong style="color:var(--tea-400)">IBM watsonx.ai Studio</strong> &amp; <strong style="color:var(--tea-400)">IBM Granite Models</strong></div>
+  <div style="margin-top:4px; opacity:0.5;">IBM SkillsBuild · Hackathon Demo · Agentic AI Architecture</div>
+</footer>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   MarketMind AI – Frontend JavaScript
+══════════════════════════════════════════════════════════ */
+
+let analysisCount = 0;
+let lastResult    = null;
+
+// ── Page Navigation ──────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Toast Notifications ───────────────────────────────────
+function toast(msg, type = 'success') {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = `toast-item ${type}`;
+  t.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle-fill text-tea' : 'exclamation-triangle-fill'}" style="color:var(--${type==='success'?'tea-400':'coral'})"></i> ${msg}`;
+  wrap.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+// ── Pipeline Node State ───────────────────────────────────
+const nodeIds   = ['Orch','1','2','3','4','5'];
+const connIds   = ['1','2','3','4','5'];
+const statusMsg = { Orch:'Orchestrator', 1:'Market Intelligence', 2:'Competitor Analysis', 3:'Sentiment', 4:'Trend Forecast', 5:'Strategy' };
+
+function resetPipeline() {
+  nodeIds.forEach(id => {
+    const n = document.getElementById('node'+id);
+    const s = document.getElementById('status'+id);
+    if (n) { n.className = 'agent-node'; }
+    if (s) { s.className = 'agent-status-badge badge-waiting'; s.textContent = 'waiting'; }
+  });
+  connIds.forEach(id => {
+    const c = document.getElementById('conn'+id);
+    if (c) c.classList.remove('done');
+  });
+}
+
+function setNodeActive(id) {
+  const n = document.getElementById('node'+id);
+  const s = document.getElementById('status'+id);
+  if (n) n.className = 'agent-node active';
+  if (s) { s.className = 'agent-status-badge badge-running'; s.textContent = 'running…'; }
+}
+
+function setNodeDone(id, connAfter) {
+  const n = document.getElementById('node'+id);
+  const s = document.getElementById('status'+id);
+  if (n) n.className = 'agent-node done';
+  if (s) { s.className = 'agent-status-badge badge-done'; s.textContent = 'done ✓'; }
+  if (connAfter) {
+    const c = document.getElementById('conn'+connAfter);
+    if (c) c.classList.add('done');
+  }
+}
+
+// ── Loader helpers ────────────────────────────────────────
+function showLoader(msg='Processing with IBM Granite…') {
+  document.getElementById('loaderOverlay').classList.add('active');
+  document.getElementById('loaderStatus').textContent = msg;
+}
+function hideLoader() {
+  document.getElementById('loaderOverlay').classList.remove('active');
+}
+function updateLoaderMsg(msg) {
+  document.getElementById('loaderStatus').textContent = msg;
+}
+
+// ── Sample Data ───────────────────────────────────────────
+const SAMPLE = {
+  market: `The global AI-powered SaaS market is projected to reach $142 billion by 2025, growing at 37% CAGR. 
+Key growth drivers include enterprise automation, generative AI adoption, and rising demand in Southeast Asia. 
+Recent news: Microsoft Azure OpenAI usage up 300% YoY. AWS AI services revenue crossed $20B. 
+Emerging markets: AI healthcare diagnostics gaining traction in India and Brazil. 
+Regulatory environment: EU AI Act enforcement beginning 2025 creating compliance-as-a-service demand.`,
+
+  competitor: `Competitor 1 – TechVision AI: Series C funded ($200M), 500 enterprise clients, strong brand recognition. 
+Weakness: High pricing ($2000/month), poor SMB support, limited multilingual NLP.
+
+Competitor 2 – DataPulse Analytics: Strong real-time dashboards, API-first. 
+Weakness: No mobile app, limited vertical solutions, slow customer support.
+
+Competitor 3 – InsightCore: Affordable ($99/month), self-serve onboarding. 
+Weakness: No AI forecasting, basic sentiment analysis, no integrations.`,
+
+  feedback: `5-star: "Incredibly easy to use, saved our team 10 hours/week of manual research." 
+5-star: "The AI recommendations are spot-on and actionable."
+3-star: "Too expensive for a startup like us. Wish there was a free tier."
+3-star: "Missing Slack and Notion integrations we really need."
+2-star: "Mobile app is very limited compared to the desktop version."
+4-star: "Great product but export to PDF needs improvement."
+4-star: "Customer support is responsive and helpful."`,
+
+  voice: `I think there's a massive opportunity in the SMB market. Most small businesses can't afford enterprise AI tools. If we could offer a freemium tier with core features, we could capture thousands of users quickly. Also, I've been seeing a lot of interest from the education sector for AI-powered market research tools.`,
+
+  chart: `Bar chart showing quarterly revenue growth: Q1 2024: $1.2M, Q2 2024: $1.8M, Q3 2024: $2.4M, Q4 2024: $3.1M. 
+Clear upward trend with 35% QoQ growth in Q4. Customer acquisition cost decreased 18% in H2 2024.`
+};
+
+function fillExample(field) {
+  const map = {
+    market: 'marketData',
+    competitor: 'competitorData',
+    feedback: 'feedbackData',
+    voice: 'voiceNote',
+    chart: 'chartDesc'
+  };
+  if (map[field]) document.getElementById(map[field]).value = SAMPLE[field];
+}
+
+function loadSampleData() {
+  document.getElementById('marketData').value     = SAMPLE.market;
+  document.getElementById('competitorData').value = SAMPLE.competitor;
+  document.getElementById('feedbackData').value   = SAMPLE.feedback;
+  document.getElementById('voiceNote').value      = SAMPLE.voice;
+  document.getElementById('chartDesc').value      = SAMPLE.chart;
+  toast('Sample data loaded! Click Run Analysis.');
+  showPage('analyze');
+}
+
+function clearForm() {
+  ['marketData','competitorData','feedbackData','voiceNote','chartDesc'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('agentResults').innerHTML = '';
+  resetPipeline();
+  toast('Form cleared.');
+}
+
+// ── Build Agent Result Card HTML ─────────────────────────
+function buildAgentCard(agent) {
+  const colorMap = {
+    'Market Intelligence Agent'      : 'var(--tea-500)',
+    'Competitor Analysis Agent'      : 'var(--gold)',
+    'Customer Sentiment Agent'       : 'var(--coral)',
+    'Trend Forecasting Agent'        : 'var(--sky)',
+    'Strategic Recommendation Agent' : 'var(--purple)',
+  };
+  const color = colorMap[agent.agent] || 'var(--tea-500)';
+  const formatted = formatOutput(agent.output);
+  return `
+    <div class="result-card" style="border-top:3px solid ${color}">
+      <div class="result-card-header">
+        <div class="agent-icon-badge">${agent.icon}</div>
+        <div style="flex:1">
+          <div class="result-agent-name">${agent.agent}</div>
+          <div class="result-why"><i class="bi bi-info-circle"></i> ${agent.activated_why}</div>
+        </div>
+        <div class="ts-badge"><i class="bi bi-clock"></i> ${agent.timestamp}</div>
+        <span class="badge-agent ms-2"><i class="bi bi-check-circle"></i> IBM Granite</span>
+      </div>
+      <div class="result-card-body">
+        <div class="result-output">${formatted}</div>
+      </div>
+    </div>`;
+}
+
+// ── Format Output (bold **text**, bullets) ────────────────
+function formatOutput(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n•/g, '<br/>•')
+    .replace(/\n\n/g, '<br/><br/>')
+    .replace(/\n/g, '<br/>');
+}
+
+// ── Build Orchestration Timeline ─────────────────────────
+function buildTimeline(log) {
+  return log.map(s => `
+    <li class="orch-step">
+      <div class="orch-dot">${s.step}</div>
+      <div style="flex:1">
+        <div class="orch-action">${s.action}</div>
+        <div class="orch-detail">${s.detail}</div>
+      </div>
+      <div class="orch-time">${s.time}</div>
+    </li>`).join('');
+}
+
+// ── Animate Pipeline ──────────────────────────────────────
+async function animatePipeline(agents) {
+  const sequence = [
+    { node:'Orch', conn:'1',   delay:300  },
+    { node:'1',    conn:'2',   delay:600  },
+    { node:'2',    conn:'3',   delay:900  },
+    { node:'3',    conn:'4',   delay:1200 },
+    { node:'4',    conn:'5',   delay:1500 },
+    { node:'5',    conn:null,  delay:1800 },
+  ];
+  for (const step of sequence) {
+    await new Promise(r => setTimeout(r, step.delay));
+    setNodeActive(step.node);
+  }
+  for (const step of sequence) {
+    await new Promise(r => setTimeout(r, step.delay * 0.6));
+    setNodeDone(step.node, step.conn);
+  }
+}
+
+// ── Main Analysis Runner ──────────────────────────────────
+async function runAnalysis() {
+  const market_data     = document.getElementById('marketData').value.trim();
+  const competitor_data = document.getElementById('competitorData').value.trim();
+  const feedback_data   = document.getElementById('feedbackData').value.trim();
+  const voice_note      = document.getElementById('voiceNote').value.trim();
+  const chart_desc      = document.getElementById('chartDesc').value.trim();
+
+  if (!market_data && !competitor_data && !feedback_data) {
+    toast('Please provide at least one type of market research data.', 'error');
+    return;
+  }
+
+  resetPipeline();
+  document.getElementById('agentResults').innerHTML = '';
+  showLoader('Activating IBM Granite Models…');
+
+  const loaderSteps = [
+    { delay:400,  msg:'Orchestrator coordinating agents…' },
+    { delay:900,  msg:'Agent 1: Analyzing market landscape…' },
+    { delay:1600, msg:'Agent 2: Benchmarking competitors…' },
+    { delay:2300, msg:'Agent 3: Processing customer sentiment…' },
+    { delay:3000, msg:'Agent 4: Forecasting trends 2025-2028…' },
+    { delay:3700, msg:'Agent 5: Generating strategic recommendations…' },
+    { delay:4400, msg:'Compiling final intelligence report…' },
+  ];
+  loaderSteps.forEach(s => setTimeout(() => updateLoaderMsg(s.msg), s.delay));
+
+  // Animate pipeline in parallel
+  setTimeout(() => animatePipeline(), 100);
+
+  try {
+    const response = await fetch('/api/analyze', {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({ market_data, competitor_data, feedback_data, voice_note, chart_desc }),
+    });
+
+    const json = await response.json();
+    hideLoader();
+
+    if (json.status !== 'success') throw new Error(json.message || 'Unknown error');
+
+    const data = json.data;
+    lastResult = data;
+    analysisCount++;
+
+    // Update hero stats
+    document.getElementById('statAnalyses').textContent = analysisCount;
+    document.getElementById('statTime').textContent = new Date().toLocaleTimeString();
+    // Show the actual live model name returned from the API
+    const mUsed = data.summary.model_used || 'granite-4-h-small';
+    const isLive = data.summary.watsonx_live;
+    document.getElementById('statModel').textContent = mUsed.split('/').pop();
+    document.getElementById('dModel').textContent = (isLive ? 'LIVE · ' : 'Demo · ') + mUsed;
+
+    // Build agent cards
+    const liveLabel = isLive
+      ? `<span style="background:rgba(45,158,104,.2);color:var(--tea-300);border:1px solid var(--tea-700);border-radius:8px;padding:2px 8px;font-size:.72rem;font-weight:700">&#9679; LIVE watsonx.ai</span>`
+      : `<span style="background:rgba(200,100,0,.1);color:#f4c842;border:1px solid #7a5c00;border-radius:8px;padding:2px 8px;font-size:.72rem">Demo Mode</span>`;
+
+    let cardsHtml = `
+      <div class="section-title mt-2"><i class="bi bi-file-earmark-bar-graph"></i> Agent Analysis Results</div>
+      <div class="ibm-strip">
+        <div class="ibm-logo">IBM</div>
+        <div>
+          <strong>Analysis Complete</strong> ${liveLabel} &nbsp;·&nbsp; ${data.summary.total_agents} agents &nbsp;·&nbsp;
+          Model: <code style="color:var(--tea-300)">${data.summary.model_used}</code> &nbsp;·&nbsp;
+          Time: ${data.summary.analysis_time} &nbsp;·&nbsp;
+          Generated: ${data.summary.report_generated}
+        </div>
+      </div>`;
+
+    data.agents.forEach(agent => {
+      cardsHtml += buildAgentCard(agent);
+    });
+
+    // Orchestration timeline
+    cardsHtml += `
+      <div class="section-title mt-1"><i class="bi bi-list-ol"></i> Orchestration Timeline</div>
+      <div class="result-card">
+        <div class="result-card-body">
+          <ul class="orch-timeline">${buildTimeline(data.orchestration_log)}</ul>
+        </div>
+      </div>`;
+
+    document.getElementById('agentResults').innerHTML = cardsHtml;
+
+    // Populate insights page
+    populateInsights(data);
+
+    // Populate agents page
+    document.getElementById('agentsPageResults').innerHTML =
+      `<div class="section-title mt-2"><i class="bi bi-eye"></i> Latest Agent Outputs</div>` +
+      data.agents.map(a => buildAgentCard(a)).join('');
+
+    // Populate dashboard results
+    document.getElementById('dashResults').style.display = 'block';
+    document.getElementById('dashResultsContent').innerHTML =
+      data.agents.map(a => buildAgentCard(a)).join('');
+
+    toast(`Analysis complete! ${data.summary.total_agents} agents ran in ${data.summary.analysis_time}`);
+
+    // Scroll to results
+    document.getElementById('agentResults').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  } catch (err) {
+    hideLoader();
+    toast('Analysis failed: ' + err.message, 'error');
+    console.error(err);
+  }
+}
+
+// ── Populate Insights Page ────────────────────────────────
+function populateInsights(data) {
+  document.getElementById('insightsPlaceholder').style.display = 'none';
+
+  const agents = data.agents;
+  const iconColors = ['green','gold','coral','sky','purple'];
+
+  let html = `
+    <div class="ibm-strip">
+      <div class="ibm-logo">IBM</div>
+      <div><strong>Market Intelligence Report</strong> · ${data.summary.report_generated} · IBM Granite ${data.summary.model_used}</div>
+    </div>`;
+
+  // Full-width detailed panels
+  agents.forEach((agent, i) => {
+    html += `
+      <div class="result-card" style="margin-bottom:1.5rem">
+        <div class="result-card-header" style="background:rgba(45,158,104,0.06)">
+          <div class="agent-icon-badge" style="font-size:1.4rem">${agent.icon}</div>
+          <div style="flex:1">
+            <div class="result-agent-name" style="font-size:1rem">${agent.agent}</div>
+            <div class="result-why">IBM Granite Analysis · ${agent.timestamp}</div>
+          </div>
+          <span class="badge-agent">Agent ${i+1}</span>
+        </div>
+        <div class="result-card-body">
+          <div class="result-output">${formatOutput(agent.output)}</div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('insightsPanels').innerHTML = html;
+}
+
+// ── Auto-load sample & run on "Load Sample Data & Run" ───
+async function loadSampleAndRun() {
+  loadSampleData();
+  await new Promise(r => setTimeout(r, 300));
+  runAnalysis();
+}
+
+// If loadSampleData button triggers run on dashboard
+document.addEventListener('DOMContentLoaded', () => {
+  // Attach load+run to the dashboard button
+  const dashBtn = document.querySelector('[onclick="loadSampleData()"]');
+  // Already handled separately
+});
+</script>
+
+</body>
+</html>
